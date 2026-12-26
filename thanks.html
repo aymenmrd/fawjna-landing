@@ -16,7 +16,20 @@ t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', '1700762900983073');
-fbq('track', 'CompleteRegistration', {content_name: 'Fawjna registration', status: true});
+// Fire once per registration: the app passes ?eid=<unique id> so refreshes
+// and back-navigation do not double-count, and a future Conversions API
+// event with the same event_id will be deduplicated by Meta.
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var eid = params.get('eid') || '';
+  var key = 'fawjna_cr_' + (eid || 'once');
+  try {
+    if (window.sessionStorage.getItem(key)) return;
+    window.sessionStorage.setItem(key, '1');
+  } catch (e) { /* storage unavailable: still fire */ }
+  var opts = eid ? {eventID: eid} : {};
+  fbq('track', 'CompleteRegistration', {content_name: 'Fawjna registration', status: true}, opts);
+})();
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1700762900983073&ev=CompleteRegistration&noscript=1" alt="" /></noscript>
 <!-- End Meta Pixel Code -->
@@ -35,7 +48,17 @@ fbq('track', 'CompleteRegistration', {content_name: 'Fawjna registration', statu
     <a href="https://fawjna.com">الدخول إلى فوجنا</a>
   </div>
 <script>
-  window.setTimeout(function () { window.location.href = 'https://fawjna.com'; }, 1800);
+  // Return to the app, preserving campaign parameters if present.
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var back = new URL('https://fawjna.com');
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'].forEach(function (k) {
+      if (params.get(k)) back.searchParams.set(k, params.get(k));
+    });
+    var link = document.querySelector('a');
+    if (link) link.href = back.toString();
+    window.setTimeout(function () { window.location.href = back.toString(); }, 1800);
+  })();
 </script>
 </body>
 </html>
