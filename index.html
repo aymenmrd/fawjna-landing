@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1700762900983073');
+fbq('track', 'PageView');
+fbq('track', 'ViewContent', {content_name: 'Fawjna landing page', content_category: 'support teachers'});
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1700762900983073&ev=PageView&noscript=1" alt="" /></noscript>
+<!-- End Meta Pixel Code -->
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="فوجنا — تطبيق أساتذة الدعم في الجزائر: أفواجك، تلاميذك، دفعاتهم وغيابهم في بلاصة وحدة." />
 <meta property="og:title" content="فوجنا Fawjna — أفواجك كاملة في جيبك" />
@@ -278,22 +294,6 @@
     *{transition:none !important}
   }
 </style>
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1700762900983073');
-fbq('track', 'PageView');
-fbq('track', 'ViewContent', {content_name: 'Fawjna landing page', content_category: 'support teachers'});
-</script>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1700762900983073&ev=PageView&noscript=1" alt="" /></noscript>
-<!-- End Meta Pixel Code -->
 </head>
 <body>
 
@@ -625,11 +625,17 @@ fbq('track', 'ViewContent', {content_name: 'Fawjna landing page', content_catego
     }
     var leadCtas = ["header", "hero", "pricing-monthly", "pricing-yearly", "final", "sticky"];
     document.querySelectorAll('a[data-cta]').forEach(function (a) {
-      a.addEventListener('click', function () {
+      a.addEventListener('click', function (event) {
         if (typeof fbq !== 'function') return;
         var cta = a.getAttribute('data-cta') || '';
         if (leadCtas.indexOf(cta) !== -1) {
           fbq('track', 'Lead', {content_name: 'Fawjna start', content_category: cta});
+          // Give the Pixel beacon time to leave before same-tab navigation.
+          if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && a.target !== '_blank') {
+            event.preventDefault();
+            var href = a.href;
+            window.setTimeout(function () { window.location.href = href; }, 350);
+          }
         } else if (cta.indexOf('whatsapp') === 0) {
           fbq('track', 'Contact', {content_name: 'Fawjna WhatsApp inquiry', content_category: cta});
         }
